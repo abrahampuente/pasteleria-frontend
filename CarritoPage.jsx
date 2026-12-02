@@ -1,12 +1,20 @@
 // ============================================
-// CarritoPage.jsx 
+// CarritoPage.jsx
 // ============================================
 import React, { useState, useEffect } from 'react';
-import { obtenerCarrito, cambiarCantidad, quitarDelCarrito, calcularTotal } from './carrito.js';
+import { useNavigate } from 'react-router-dom';
+import { obtenerCarrito, cambiarCantidad, quitarDelCarrito, calcularTotal, vaciarCarrito } from './carrito.js';
 import { formatearPrecio } from './productos.js';
+import { crearPedido } from './pedidos.js';
+import { useAuth } from './AuthContext.jsx';
+import { Header, Footer } from './Header.jsx';
 
 export const CarritoPage = () => {
   const [items, setItems] = useState([]);
+  const [enviando, setEnviando] = useState(false);
+  const [error, setError] = useState('');
+  const { usuario } = useAuth();
+  const navigate = useNavigate();
 
   useEffect(() => {
     setItems(obtenerCarrito());
@@ -22,31 +30,35 @@ export const CarritoPage = () => {
     setItems([...nuevoCarrito]);
   };
 
-  const totalItems = items.reduce((total, item) => total + item.cantidad, 0);
-  const totalPagar = calcularTotal(items);
+  // Para pagar hay que tener sesión: el pedido se envía al backend (POST /api/pedidos)
+  const handlePagar = async () => {
+    if (!usuario) {
+      navigate('/login', { state: { desde: '/carrito' } });
+      return;
+    }
+    setEnviando(true);
+    setError('');
+    try {
+      const pedido = await crearPedido(items);
+      vaciarCarrito();
+      setItems([]);
+      alert(`¡Gracias por tu compra! Pedido N° ${pedido.id} por ${formatearPrecio(pedido.total)}.`);
+      navigate('/mis-pedidos');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  const subtotal = calcularTotal(items);
+  // El descuento lo calcula el backend según el usuario; aquí solo lo mostramos
+  const descuento = usuario && usuario.descuento ? usuario.descuento : 0;
+  const totalPagar = Math.round(subtotal * (1 - descuento / 100));
 
   return (
     <>
-      {/* Encabezado con navegación */}
-      <header>
-        <div className="logo">Pastelería Mil Sabores</div>
-        <nav>
-          <ul>
-            <li><a href="index.html">Home</a></li>
-            <li><a href="productos.html">Productos</a></li>
-            <li><a href="nosotros.html">Nosotros</a></li>
-            <li><a href="blogs.html">Blogs</a></li>
-            <li><a href="contacto.html">Contacto</a></li>
-          </ul>
-        </nav>
-        <div className="header-derecha">
-          <a href="login.html">Iniciar sesión</a>
-          <a href="registro.html">Registrarse</a>
-          <a className="carrito-icono" href="carrito.html">
-            🛒 <span id="contador-carrito">{totalItems}</span>
-          </a>
-        </div>
-      </header>
+      <Header />
 
       {/* Contenido principal del carrito */}
       <main>
@@ -83,22 +95,25 @@ export const CarritoPage = () => {
 
           {/* Resumen del total */}
           <div className="resumen-carrito">
+            {descuento > 0 && (
+              <p>Subtotal: {formatearPrecio(subtotal)} · Tu descuento: {descuento}%</p>
+            )}
             <h2>
               Total: <span id="total-carrito">{formatearPrecio(totalPagar)}</span>
             </h2>
+            {!usuario && items.length > 0 && (
+              <p style={{ fontSize: '0.9rem' }}>Debes iniciar sesión para confirmar tu pedido.</p>
+            )}
+            {error && <p className="mensaje-error">{error}</p>}
             <br />
-            <button className="btn" onClick={() => alert('¡Gracias por tu compra!')}>
-              Pagar
+            <button className="btn" onClick={handlePagar} disabled={items.length === 0 || enviando}>
+              {enviando ? 'Enviando...' : 'Pagar'}
             </button>
           </div>
         </section>
       </main>
 
-      {/* Pie de página */}
-      <footer>
-        <p>Pastelería Mil Sabores &copy; 2026 - Celebrando 50 años de tradición</p>
-        <p>Síguenos: <a href="#">Instagram</a> · <a href="#">Facebook</a></p>
-      </footer>
+      <Footer />
     </>
   );
 };

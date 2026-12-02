@@ -16,7 +16,14 @@ export function obtenerCarrito() {
 export function guardarCarrito(carrito) {
   if (typeof window !== "undefined") {
     localStorage.setItem("carritoMilSabores", JSON.stringify(carrito));
+    // avisamos al Header para que actualice el contador
+    window.dispatchEvent(new Event("carrito-actualizado"));
   }
+}
+
+// Vacía el carrito (por ejemplo, después de confirmar un pedido)
+export function vaciarCarrito() {
+  guardarCarrito([]);
 }
 
 // Agrega un producto al carrito (o suma 1 a la cantidad si ya estaba agregado)

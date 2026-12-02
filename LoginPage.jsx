@@ -1,61 +1,54 @@
 // ============================================
 // LoginPage.jsx 
 // ============================================
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { validarLogin } from './validaciones.js';
-import { obtenerCarrito } from './carrito.js';
+import { useAuth } from './AuthContext.jsx';
+import { Header, Footer } from './Header.jsx';
 
 export const LoginPage = () => {
   const [correo, setCorreo] = useState('');
   const [clave, setClave] = useState('');
   const [errores, setErrores] = useState({});
-  const [contadorCarrito, setContadorCarrito] = useState(0);
+  const [errorServidor, setErrorServidor] = useState('');
+  const [enviando, setEnviando] = useState(false);
+  const { login, usuario } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
 
-  useEffect(() => {
-    actualizarContador();
-  }, []);
+  // Si ya tiene sesión, no tiene sentido mostrar el login
+  if (usuario) return <Navigate to="/" replace />;
 
-  const actualizarContador = () => {
-    const carrito = obtenerCarrito();
-    const totalItems = carrito.reduce((total, item) => total + item.cantidad, 0);
-    setContadorCarrito(totalItems);
-  };
-
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const resultado = validarLogin(correo, clave);
 
     if (!resultado.esValido) {
       setErrores(resultado.errores);
-    } else {
-      setErrores({});
-      alert('¡Inicio de sesión exitoso!');
-      // Lógica de redirección o autenticación
+      return;
+    }
+    setErrores({});
+    setErrorServidor('');
+    setEnviando(true);
+    try {
+      // POST /api/auth/login -> el backend devuelve el JWT
+      const usuarioLogueado = await login(correo.trim(), clave);
+      // Volvemos a la página que pidió el login, o a la portada según el rol
+      const destino =
+        (location.state && location.state.desde) ||
+        (usuarioLogueado.rol === 'ADMIN' ? '/admin/productos' : '/');
+      navigate(destino, { replace: true });
+    } catch (err) {
+      setErrorServidor(err.message);
+    } finally {
+      setEnviando(false);
     }
   };
 
   return (
     <>
-      {/* Encabezado con navegación */}
-      <header>
-        <div className="logo">Pastelería Mil Sabores</div>
-        <nav>
-          <ul>
-            <li><a href="index.html">Home</a></li>
-            <li><a href="productos.html">Productos</a></li>
-            <li><a href="nosotros.html">Nosotros</a></li>
-            <li><a href="blogs.html">Blogs</a></li>
-            <li><a href="contacto.html">Contacto</a></li>
-          </ul>
-        </nav>
-        <div className="header-derecha">
-          <a href="login.html">Iniciar sesión</a>
-          <a href="registro.html">Registrarse</a>
-          <a className="carrito-icono" href="carrito.html">
-            🛒 <span id="contador-carrito">{contadorCarrito}</span>
-          </a>
-        </div>
-      </header>
+      <Header />
 
       {/* Contenido principal del login */}
       <main>
@@ -93,24 +86,21 @@ export const LoginPage = () => {
               </span>
             </div>
 
-            <button type="submit" className="btn">
-              Iniciar sesión
+            {errorServidor && <p className="mensaje-error">{errorServidor}</p>}
+            <button type="submit" className="btn" disabled={enviando}>
+              {enviando ? 'Ingresando...' : 'Iniciar sesión'}
             </button>
             <p style={{ marginTop: '15px', fontSize: '0.9rem' }}>
               ¿No tienes cuenta?{' '}
-              <a href="registro.html" style={{ color: 'var(--color-chocolate)', fontWeight: 'bold' }}>
+              <Link to="/registro" style={{ color: 'var(--color-chocolate)', fontWeight: 'bold' }}>
                 Regístrate aquí
-              </a>
+              </Link>
             </p>
           </form>
         </section>
       </main>
 
-      {/* Pie de página */}
-      <footer>
-        <p>Pastelería Mil Sabores &copy; 2026 - Celebrando 50 años de tradición</p>
-        <p>Síguenos: <a href="#">Instagram</a> · <a href="#">Facebook</a></p>
-      </footer>
+      <Footer />
     </>
   );
 };

@@ -1,55 +1,31 @@
 // ============================================
-// Home.jsx 
+// Home.jsx
 // ============================================
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { getProductos, formatearPrecio } from './productos.js';
-import { obtenerCarrito, agregarAlCarrito } from './carrito.js';
+import { agregarAlCarrito } from './carrito.js';
+import { Header, Footer } from './Header.jsx';
 
 export const Home = () => {
   const [productos, setProductos] = useState([]);
-  const [contadorCarrito, setContadorCarrito] = useState(0);
+  const [error, setError] = useState('');
 
-  // Cargar productos y calcular contador del carrito al cargar el componente
+  // Cargar productos desde el backend al abrir la página
   useEffect(() => {
-    setProductos(getProductos());
-    actualizarContador();
+    getProductos()
+      .then((datos) => setProductos(datos.slice(0, 6))) // mostramos solo algunos
+      .catch(() => setError('No se pudieron cargar los productos. ¿Está encendido el backend?'));
   }, []);
-
-  const actualizarContador = () => {
-    const carrito = obtenerCarrito();
-    const totalItems = carrito.reduce((total, item) => total + item.cantidad, 0);
-    setContadorCarrito(totalItems);
-  };
 
   const handleAgregarAlCarrito = (producto) => {
     agregarAlCarrito(producto, "");
-    actualizarContador();
     alert(`Se agregó ${producto.nombre} al carrito.`);
   };
 
   return (
     <>
-      {/* Encabezado con logo y menú de navegación */}
-      <header>
-        <div className="logo">Pastelería Mil Sabores</div>
-        <nav>
-          <ul>
-            <li><a href="index.html">Home</a></li>
-            <li><a href="productos.html">Productos</a></li>
-            <li><a href="nosotros.html">Nosotros</a></li>
-            <li><a href="blogs.html">Blogs</a></li>
-            <li><a href="contacto.html">Contacto</a></li>
-          </ul>
-        </nav>
-        <div className="header-derecha">
-          <a href="login.html">Iniciar sesión</a>
-          <a href="registro.html">Registrarse</a>
-          {/* Carrito con contador reactivo */}
-          <a className="carrito-icono" href="carrito.html">
-            🛒 <span id="contador-carrito">{contadorCarrito}</span>
-          </a>
-        </div>
-      </header>
+      <Header />
 
       {/* Contenido principal de la página de inicio */}
       <main>
@@ -61,7 +37,7 @@ export const Home = () => {
               Hace 50 años endulzamos momentos especiales con tortas y productos de repostería hechos con dedicación. Descubre nuestra tienda online y arma tu pedido en pocos clics.
             </p>
             <br />
-            <a className="btn" href="productos.html">Ver productos</a>
+            <Link className="btn" to="/productos">Ver productos</Link>
           </div>
           <div className="hero-imagen">🎂</div>
         </section>
@@ -70,14 +46,15 @@ export const Home = () => {
         <section className="catalogo">
           <h2>Algunos de nuestros productos</h2>
           <br />
+          {error && <p className="mensaje-error">{error}</p>}
           <div className="grid-productos" id="grid-productos">
             {productos.map((producto) => (
               <div className="tarjeta-producto" key={producto.id}>
                 <div className="emoji-producto">{producto.emoji}</div>
                 <h3>{producto.nombre}</h3>
                 <p className="precio">{formatearPrecio(producto.precio)}</p>
-                <button 
-                  className="btn" 
+                <button
+                  className="btn"
                   onClick={() => handleAgregarAlCarrito(producto)}
                   style={{ marginTop: '10px' }}
                 >
@@ -89,11 +66,7 @@ export const Home = () => {
         </section>
       </main>
 
-      {/* Pie de página */}
-      <footer>
-        <p>Pastelería Mil Sabores &copy; 2026 - Celebrando 50 años de tradición</p>
-        <p>Síguenos: <a href="#">Instagram</a> · <a href="#">Facebook</a></p>
-      </footer>
+      <Footer />
     </>
   );
 };

@@ -1,11 +1,10 @@
 // ============================================
 // BlogDetalle2Page.jsx
 // ============================================
-import React, { useState, useEffect } from 'react';
-import { obtenerCarrito } from './carrito.js';
+import React from 'react';
+import { Header, Footer } from './Header.jsx';
 
-export const BlogDetalle2Page = () => {
-  const [contadorCarrito, setContadorCarrito] = useState(0);
+export const BlogDetalle2Page = () => {
 
   useEffect(() => {
     actualizarContador();
@@ -19,26 +18,7 @@ export const BlogDetalle2Page = () => {
 
   return (
     <>
-      {/* Encabezado con navegación */}
-      <header>
-        <div className="logo">Pastelería Mil Sabores</div>
-        <nav>
-          <ul>
-            <li><a href="index.html">Home</a></li>
-            <li><a href="productos.html">Productos</a></li>
-            <li><a href="nosotros.html">Nosotros</a></li>
-            <li><a href="blogs.html">Blogs</a></li>
-            <li><a href="contacto.html">Contacto</a></li>
-          </ul>
-        </nav>
-        <div className="header-derecha">
-          <a href="login.html">Iniciar sesión</a>
-          <a href="registro.html">Registrarse</a>
-          <a className="carrito-icono" href="carrito.html">
-            🛒 <span id="contador-carrito">{contadorCarrito}</span>
-          </a>
-        </div>
-      </header>
+      <Header />
 
       {/* Contenido principal de la publicación */}
       <main>
@@ -53,11 +33,7 @@ export const BlogDetalle2Page = () => {
         </section>
       </main>
 
-      {/* Pie de página */}
-      <footer>
-        <p>Pastelería Mil Sabores &copy; 2026 - Celebrando 50 años de tradición</p>
-        <p>Síguenos: <a href="#">Instagram</a> · <a href="#">Facebook</a></p>
-      </footer>
+      <Footer />
     </>
   );
 };

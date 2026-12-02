@@ -1,9 +1,11 @@
 // ============================================
 // RegistroPage.jsx
 // ============================================
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { validarRegistro } from './validaciones.js';
-import { obtenerCarrito } from './carrito.js';
+import { useAuth } from './AuthContext.jsx';
+import { Header, Footer } from './Header.jsx';
 
 export const RegistroPage = () => {
   const [formData, setFormData] = useState({
@@ -16,17 +18,10 @@ export const RegistroPage = () => {
   });
 
   const [errores, setErrores] = useState({});
-  const [contadorCarrito, setContadorCarrito] = useState(0);
-
-  useEffect(() => {
-    actualizarContador();
-  }, []);
-
-  const actualizarContador = () => {
-    const carrito = obtenerCarrito();
-    const totalItems = carrito.reduce((total, item) => total + item.cantidad, 0);
-    setContadorCarrito(totalItems);
-  };
+  const [errorServidor, setErrorServidor] = useState('');
+  const [enviando, setEnviando] = useState(false);
+  const { registrar } = useAuth();
+  const navigate = useNavigate();
 
   const handleChange = (e) => {
     const { id, value } = e.target;
@@ -45,41 +40,39 @@ export const RegistroPage = () => {
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const resultado = validarRegistro(formData);
 
     if (!resultado.esValido) {
       setErrores(resultado.errores);
-    } else {
-      setErrores({});
+      return;
+    }
+    setErrores({});
+    setErrorServidor('');
+    setEnviando(true);
+    try {
+      // POST /api/auth/registro: el backend crea el usuario con rol CLIENTE
+      // y devuelve el JWT, así queda logueado de inmediato
+      await registrar({
+        nombre: formData.nombre.trim(),
+        correo: formData.correo.trim(),
+        clave: formData.clave,
+        fechaNacimiento: formData.fechaNacimiento,
+        codigo: formData.codigo.trim(),
+      });
       alert(resultado.mensajeBienvenida);
-      // Redirección o envío de formulario aquí
+      navigate('/productos');
+    } catch (err) {
+      setErrorServidor(err.message);
+    } finally {
+      setEnviando(false);
     }
   };
 
   return (
     <>
-      {/* Encabezado con navegación */}
-      <header>
-        <div className="logo">Pastelería Mil Sabores</div>
-        <nav>
-          <ul>
-            <li><a href="index.html">Home</a></li>
-            <li><a href="productos.html">Productos</a></li>
-            <li><a href="nosotros.html">Nosotros</a></li>
-            <li><a href="blogs.html">Blogs</a></li>
-            <li><a href="contacto.html">Contacto</a></li>
-          </ul>
-        </nav>
-        <div className="header-derecha">
-          <a href="login.html">Iniciar sesión</a>
-          <a href="registro.html">Registrarse</a>
-          <a className="carrito-icono" href="carrito.html">
-            🛒 <span id="contador-carrito">{contadorCarrito}</span>
-          </a>
-        </div>
-      </header>
+      <Header />
 
       {/* Contenido principal del registro */}
       <main>
@@ -175,18 +168,15 @@ export const RegistroPage = () => {
               </p>
             </div>
 
-            <button type="submit" className="btn">
-              Registrarme
+            {errorServidor && <p className="mensaje-error">{errorServidor}</p>}
+            <button type="submit" className="btn" disabled={enviando}>
+              {enviando ? 'Registrando...' : 'Registrarme'}
             </button>
           </form>
         </section>
       </main>
 
-      {/* Pie de página */}
-      <footer>
-        <p>Pastelería Mil Sabores &copy; 2026 - Celebrando 50 años de tradición</p>
-        <p>Síguenos: <a href="#">Instagram</a> · <a href="#">Facebook</a></p>
-      </footer>
+      <Footer />
     </>
   );
 };

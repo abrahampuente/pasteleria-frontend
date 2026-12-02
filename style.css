@@ -287,3 +287,66 @@ footer a {
     flex-direction: column;
   }
 }
+
+/* ---------- Sesión en el header ---------- */
+.saludo {
+  font-weight: bold;
+}
+
+.link-boton {
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ---------- Páginas de administración ---------- */
+.formulario-admin {
+  margin: 0 0 20px 0;
+  max-width: 500px;
+}
+
+.tabla-admin {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: var(--color-blanco);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.tabla-admin th,
+.tabla-admin td {
+  padding: 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--color-fondo);
+  vertical-align: top;
+}
+
+.tabla-admin th {
+  background-color: var(--color-chocolate);
+  color: var(--color-blanco);
+}
+
+/* ---------- Estados de pedidos ---------- */
+.tarjeta-pedido ul {
+  margin: 8px 0 0 18px;
+}
+
+.estado {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: bold;
+  background-color: var(--color-acento);
+}
+
+.estado-entregado { background-color: #c8e6c9; }
+.estado-cancelado { background-color: #e0e0e0; }
