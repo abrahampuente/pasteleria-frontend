@@ -19,7 +19,7 @@ Si el backend está en otra URL, copia `.env.example` a `.env` y cambia `VITE_AP
 
 | Archivo | Para qué sirve |
 |---|---|
-| `api.js` | Cliente HTTP. Agrega `Authorization: Bearer <token>` a cada petición y, si el backend responde 401, renueva el token con el refresh token y reintenta. |
+| `src/api.js` | Cliente HTTP. Agrega `Authorization: Bearer <token>` a cada petición y, si el backend responde 401, renueva el token con el refresh token y reintenta. |
 | `sesion.js` | Guarda/lee la sesión (token, refreshToken, usuario) en `localStorage` y revisa si un token venció. |
 | `AuthContext.jsx` | Estado global de la sesión (`useAuth()`): login, registro, cerrar sesión, `esAdmin`. Al recargar la página recupera la sesión y la valida con `GET /auth/me`. |
 | `RutaProtegida.jsx` | Protege rutas por sesión y por rol. Sin sesión → `/login`; sin el rol → `/acceso-denegado`. |
@@ -27,6 +27,8 @@ Si el backend está en otra URL, copia `.env.example` a `.env` y cambia `VITE_AP
 | `productos.js`, `pedidos.js` | Servicios que llaman a los endpoints CRUD del backend. |
 | `carrito.js` | Carrito en `localStorage` (no requiere sesión hasta el momento de pagar). |
 | `*Page.jsx` | Páginas de la tienda. |
+
+Todo el código fuente está en `src/`.
 
 ## Rutas y permisos
 
